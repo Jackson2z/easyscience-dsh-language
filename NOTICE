@@ -1,0 +1,13 @@
+This repository contains patches derived from DeepSeek Harness:
+
+  DeepSeek Harness
+  Copyright (c) 2026 DeepSeek
+  MIT License
+  https://github.com/deepseek-ai/deepseek-harness
+
+The patch under patches/ modifies the harness ui-chat package to add the
+conversation.chat.assistant.text chain slot. It is distributed under the same
+MIT terms; see LICENSE.
+
+The plugin source is Copyright (c) 2026 EasyScience contributors and is also
+licensed under MIT.

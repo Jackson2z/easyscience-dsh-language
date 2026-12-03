@@ -16,20 +16,20 @@ EasyScience 的 ScienceCome 语言边界插件，作为 es-harness 的 profile b
 
 ## 安装
 
-### 内部发行包
+### 发行包
 
-从 [GitHub Releases](https://github.com/Jackson2z/easyscience-dsh-language/releases) 下载 `easyscience-dsh-language-0.1.0.tgz`，然后：
+从 [GitHub Releases](https://github.com/Jackson2z/easyscience-dsh-language/releases) 下载 `easyscience-dsh-language-0.1.1.tgz`，然后：
 
 ```sh
-dsh plugin --profile web add /absolute/path/easyscience-dsh-language-0.1.0.tgz
+dsh plugin --profile web add /absolute/path/easyscience-dsh-language-0.1.1.tgz
 ```
 
-仓库是 private 的，安装机器需要当前 GitHub 账号的访问权限；后续统一走 EasyScience 插件渠道。
+仓库公开，源码 MIT。仓库和发行包不包含公网 API、密钥或账号；插件只连接本机 `127.0.0.1` 的语言服务。
 
 ### 开发安装
 
 ```sh
-git clone git@github.com-Jackson2z:Jackson2z/easyscience-dsh-language.git
+git clone https://github.com/Jackson2z/easyscience-dsh-language.git
 cd easyscience-dsh-language
 node scripts/link-harness.mjs      # 默认 ../../../es-harness，可用 ES_HARNESS_DIR 覆盖
 npm install
@@ -96,4 +96,8 @@ check-*.mjs              离线检查
 
 ## 版本
 
-当前 `0.1.0`。仓库只维护源码和构建产物；发布走 GitHub Release，不发布到 npm。升级时更新 `package.json`、打 tag、附上新的 `.tgz` 和校验值。
+当前 `0.1.1`。仓库只维护源码和构建产物；发布走 GitHub Release，不发布到 npm。升级时更新 `package.json`、打 tag、附上新的 `.tgz` 和校验值。
+
+## 许可
+
+插件源码采用 MIT，见 `LICENSE`。`patches/ui-chat-assistant-text-slot.patch` 派生自 MIT 许可的 DeepSeek Harness；上游版权与许可见 `NOTICE`。
