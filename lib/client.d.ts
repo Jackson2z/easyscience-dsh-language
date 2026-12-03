@@ -2,7 +2,7 @@ import { Context } from "@deepseek-ai/cordis";
 
 //#region src/client/index.d.ts
 /** Cordis plugin name used by loader diagnostics. */
-declare const name = "es-language";
+declare const name = "esh-language";
 /** Client services this face uses. */
 declare const inject: string[];
 interface RpcResult {

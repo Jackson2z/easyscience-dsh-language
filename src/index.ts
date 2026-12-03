@@ -13,7 +13,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 
 /** Cordis plugin name used by loader diagnostics. */
-export const name = 'es-language'
+export const name = 'esh-language'
 
 /** How a Chinese prompt reaches the model. */
 export type LanguageMode = 'auto' | 'review'
@@ -76,7 +76,7 @@ declare module '@deepseek-ai/cordis' {
 
   interface Context {
     /** Boundary service, present once this plugin is mounted. */
-    esLanguage: EsLanguageService
+    eshLanguage: EshLanguageService
   }
 }
 
@@ -194,7 +194,7 @@ function safeMessage(error: unknown): string {
 /**
  * Host half of the language boundary.
  */
-export default class EsLanguageService extends TypertRemoteService {
+export default class EshLanguageService extends TypertRemoteService {
   private readonly serviceUrl: string
   private readonly reviewTimeoutMs: number
   private readonly maxTextBytes: number
@@ -210,7 +210,7 @@ export default class EsLanguageService extends TypertRemoteService {
    * @param config - the plugin row's configuration.
    */
   constructor(ctx: Context, config: Config = {}) {
-    super(ctx, 'esLanguage', { namespace: 'esLanguage' })
+    super(ctx, 'eshLanguage', { namespace: 'eshLanguage' })
     this.serviceUrl = (config.serviceUrl ?? 'http://127.0.0.1:18088').replace(/\/+$/, '')
     this.mode = config.defaultMode === 'auto' ? 'auto' : 'review'
     this.reviewTimeoutMs = config.reviewTimeoutMs ?? 600_000
@@ -228,7 +228,7 @@ export default class EsLanguageService extends TypertRemoteService {
         for (const entry of [...this.reviews.values()]) entry.settle({ kind: 'cancel' })
         this.reviews.clear()
       }
-    }, 'es-language: pre-step boundary')
+    }, 'esh-language: pre-step boundary')
   }
 
   /** Current mode of one Session. */

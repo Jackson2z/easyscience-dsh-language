@@ -6,7 +6,7 @@ const browser = await chromium.launch({ executablePath, headless: true, args: ['
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 page.on('console', (message) => {
   const text = message.text()
-  if (message.type() === 'error' || text.includes('dsh-language') || text.includes('es-language')) {
+  if (message.type() === 'error' || text.includes('dsh-language') || text.includes('esh-language')) {
     console.log('CONSOLE', message.type(), text.slice(0, 300))
   }
 })

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — 2026-12-03
+
+- 插件自有名称统一为 esh：包名 `@easyscience/esh-language`、仓库 `easyscience-esh-language`、配置行 `esh-language`、远程服务 `eshLanguage`。
+- 宿主清单字段 `dsh.bundle` / `dsh.client` 和上游 `@deepseek-ai/dsh-*` 依赖保持不变；它们属于宿主协议，不是产品名。
+- 发行包改为 `easyscience-esh-language-0.1.2.tgz`。
+
 ## 0.1.1 — 2026-12-03
 
 - 仓库转为公开，源码采用 MIT。

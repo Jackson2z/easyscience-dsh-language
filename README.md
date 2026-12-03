@@ -1,8 +1,8 @@
-# @easyscience/dsh-language
+# @easyscience/esh-language
 
 EasyScience 的 ScienceCome 语言边界插件，作为 es-harness 的 profile bundle 安装。
 
-- 宿主端：在 `agent/pre-step` 阶段把中文用户消息翻译成英文，提供 `esLanguage` 远程服务（翻译、确认、决策、答文显示翻译）。
+- 宿主端：在 `agent/pre-step` 阶段把中文用户消息翻译成英文，提供 `eshLanguage` 远程服务（翻译、确认、决策、答文显示翻译）。
 - 浏览器端：确认面板、「译·自动/确认」与「认知 · 领域」入口、助手答文的中文显示与英文原文切换。
 - 模型调用仍走本机 ScienceCome 语言服务；凭证不出 PostgreSQL。
 
@@ -18,10 +18,10 @@ EasyScience 的 ScienceCome 语言边界插件，作为 es-harness 的 profile b
 
 ### 发行包
 
-从 [GitHub Releases](https://github.com/Jackson2z/easyscience-dsh-language/releases) 下载 `easyscience-dsh-language-0.1.1.tgz`，然后：
+从 [GitHub Releases](https://github.com/Jackson2z/easyscience-esh-language/releases) 下载 `easyscience-esh-language-0.1.2.tgz`，然后：
 
 ```sh
-dsh plugin --profile web add /absolute/path/easyscience-dsh-language-0.1.1.tgz
+dsh plugin --profile web add /absolute/path/easyscience-esh-language-0.1.2.tgz
 ```
 
 仓库公开，源码 MIT。仓库和发行包不包含公网 API、密钥或账号；插件只连接本机 `127.0.0.1` 的语言服务。
@@ -29,8 +29,8 @@ dsh plugin --profile web add /absolute/path/easyscience-dsh-language-0.1.1.tgz
 ### 开发安装
 
 ```sh
-git clone https://github.com/Jackson2z/easyscience-dsh-language.git
-cd easyscience-dsh-language
+git clone https://github.com/Jackson2z/easyscience-esh-language.git
+cd easyscience-esh-language
 node scripts/link-harness.mjs      # 默认 ../../../es-harness，可用 ES_HARNESS_DIR 覆盖
 npm install
 npm run build
@@ -39,14 +39,16 @@ dsh plugin --profile web add "link:$PWD"
 
 `dsh plugin` 会把包写进当前 profile；宿主改动需要重启应用，客户端包改动在页面重载后生效。
 
+> 命名：产品名统一为 **esh / es-harness**；插件自有包名、仓库名、配置行和服务名都已改为 esh。`dsh plugin` 是当前宿主 CLI 命令名，`dsh.bundle` / `dsh.client` 是宿主清单字段，`@deepseek-ai/dsh-*` 是上游依赖；它们属于宿主协议，等 esh 宿主协议迁移时再统一改名。
+
 ## 配置
 
 在 profile 的 `cordis.patch.yml` 加入：
 
 ```yaml
 - insert:
-    - id: es-language
-      name: '@easyscience/dsh-language'
+    - id: esh-language
+      name: '@easyscience/esh-language'
       config:
         serviceUrl: http://127.0.0.1:18088
         defaultMode: auto
@@ -61,7 +63,7 @@ dsh plugin --profile web add "link:$PWD"
 仓库里的补丁只包含 `ui-chat` 的插槽声明和渲染链，不含无关改动：
 
 ```sh
-git -C /path/to/es-harness apply /path/to/easyscience-dsh-language/patches/ui-chat-assistant-text-slot.patch
+git -C /path/to/es-harness apply /path/to/easyscience-esh-language/patches/ui-chat-assistant-text-slot.patch
 ```
 
 补丁基于 `es-harness` 的 `6809be4e57`；如果 fork 已经包含该插槽，跳过这一步。补丁不会替换原生 Markdown，未命中时仍走原生渲染。

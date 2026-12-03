@@ -6,7 +6,7 @@ const browser = await chromium.launch({ executablePath, headless: true, args: ['
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 page.on('console', (message) => {
   const text = message.text()
-  if (message.type() === 'error' || text.includes('dsh-language') || text.includes('es-language')) {
+  if (message.type() === 'error' || text.includes('dsh-language') || text.includes('esh-language')) {
     console.log('CONSOLE', message.type(), text.slice(0, 300))
   }
 })
@@ -14,11 +14,11 @@ page.on('pageerror', error => console.log('PAGEERROR', error.message.slice(0, 30
 page.on('websocket', (socket) => {
   socket.on('framesent', (frame) => {
     const payload = String(frame.payload)
-    if (payload.includes('esLanguage')) console.log('WS_SENT', payload.slice(0, 300).replace(/token=[A-Za-z0-9_-]+/g, 'token=<redacted>'))
+    if (payload.includes('eshLanguage')) console.log('WS_SENT', payload.slice(0, 300).replace(/token=[A-Za-z0-9_-]+/g, 'token=<redacted>'))
   })
   socket.on('framereceived', (frame) => {
     const payload = String(frame.payload)
-    if (payload.includes('esLanguage')) console.log('WS_RECV', payload.slice(0, 300).replace(/token=[A-Za-z0-9_-]+/g, 'token=<redacted>'))
+    if (payload.includes('eshLanguage')) console.log('WS_RECV', payload.slice(0, 300).replace(/token=[A-Za-z0-9_-]+/g, 'token=<redacted>'))
   })
 })
 await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 })

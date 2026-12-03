@@ -15,7 +15,7 @@ import type { Context } from '@deepseek-ai/cordis'
 const h = createElement as unknown as (type: unknown, props?: Record<string, unknown> | null, ...children: unknown[]) => unknown
 
 /** Cordis plugin name used by loader diagnostics. */
-export const name = 'es-language'
+export const name = 'esh-language'
 
 /** Client services this face uses. */
 export const inject = ['connection', 'slots', 'uiSession']
@@ -138,7 +138,7 @@ class PendingReview implements PendingInteractionLike {
 
 /** Unwrap one Remote result without hiding its business error. */
 async function call<T>(rpc: Rpc, method: string, args: Record<string, unknown>): Promise<T> {
-  const result = await rpc.call('/api', `esLanguage/${method}`, { args })
+  const result = await rpc.call('/api', `eshLanguage/${method}`, { args })
   if (!result.ok) throw new Error(result.error?.message ?? 'language_rpc_failed')
   return result.value as T
 }
@@ -534,7 +534,7 @@ export function apply(ctx: Context): void {
       for (const item of active.values()) item.unpublish()
       active.clear()
     }
-  }, 'es-language: review polling')
+  }, 'esh-language: review polling')
 
   ctx.slots.inject('conversation.composer', () => ctx.slots.register({
     name: 'conversation.composer',

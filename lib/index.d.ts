@@ -3,7 +3,7 @@ import { Context } from "@deepseek-ai/cordis";
 
 //#region src/index.d.ts
 /** Cordis plugin name used by loader diagnostics. */
-declare const name = "es-language";
+declare const name = "esh-language";
 /** How a Chinese prompt reaches the model. */
 type LanguageMode = 'auto' | 'review';
 /** Plugin row configuration. */
@@ -61,7 +61,7 @@ declare module '@deepseek-ai/cordis' {
   }
   interface Context {
     /** Boundary service, present once this plugin is mounted. */
-    esLanguage: EsLanguageService;
+    eshLanguage: EshLanguageService;
   }
 }
 /** One catalog decision as the Client reads it. */
@@ -91,7 +91,7 @@ interface PendingReviewWire {
 /**
  * Host half of the language boundary.
  */
-declare class EsLanguageService extends TypertRemoteService {
+declare class EshLanguageService extends TypertRemoteService {
   private readonly serviceUrl;
   private readonly reviewTimeoutMs;
   private readonly maxTextBytes;
@@ -156,5 +156,5 @@ declare class EsLanguageService extends TypertRemoteService {
   }>;
 }
 //#endregion
-export { Config, DecisionWire, LanguageMode, LatestDecisionWire, PendingReviewWire, EsLanguageService as default, name };
+export { Config, DecisionWire, LanguageMode, LatestDecisionWire, PendingReviewWire, EshLanguageService as default, name };
 //# sourceMappingURL=index.d.ts.map

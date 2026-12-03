@@ -1,15 +1,15 @@
 {
-  "name": "@easyscience/dsh-language",
-  "version": "0.1.1",
+  "name": "@easyscience/esh-language",
+  "version": "0.1.2",
   "description": "EasyScience ScienceCome language boundary for es-harness: Chinese prompts become English before the model, with an optional review seat and translated answer display.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Jackson2z/easyscience-dsh-language.git"
+    "url": "git+https://github.com/Jackson2z/easyscience-esh-language.git"
   },
-  "homepage": "https://github.com/Jackson2z/easyscience-dsh-language",
+  "homepage": "https://github.com/Jackson2z/easyscience-esh-language",
   "bugs": {
-    "url": "https://github.com/Jackson2z/easyscience-dsh-language/issues"
+    "url": "https://github.com/Jackson2z/easyscience-esh-language/issues"
   },
   "type": "module",
   "main": "lib/index.js",

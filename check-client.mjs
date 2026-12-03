@@ -47,7 +47,7 @@ const handlers = {
 const rpc = {
   call: async (channel, endpoint, payload) => {
     calls.push({ channel, endpoint, payload })
-    const method = endpoint.slice('esLanguage/'.length)
+    const method = endpoint.slice('eshLanguage/'.length)
     const handler = handlers[method]
     if (handler === undefined) throw new Error(`unexpected endpoint: ${endpoint}`)
     return { ok: true, value: handler(payload.args) }
@@ -113,20 +113,20 @@ assert.equal(published.length, 1)
 const review = published[0]
 assert.equal(review.kind, 'language-review')
 assert.equal(review.sessionId, 'session-1')
-assert.ok(calls.some(call => call.endpoint === 'esLanguage/pending'))
-assert.ok(calls.some(call => call.endpoint === 'esLanguage/latestDecision'))
+assert.ok(calls.some(call => call.endpoint === 'eshLanguage/pending'))
+assert.ok(calls.some(call => call.endpoint === 'eshLanguage/latestDecision'))
 assert.equal(registration.contribution.select({ pendingInteraction: review }), review)
 assert.equal(registration.contribution.select({ pendingInteraction: { kind: 'approval' } }), null)
 
 await review.api.answer('review-1', 'Edited English.')
-const answer = calls.findLast(call => call.endpoint === 'esLanguage/answer')
+const answer = calls.findLast(call => call.endpoint === 'eshLanguage/answer')
 assert.deepEqual(answer.payload.args, { requestId: 'review-1', english: 'Edited English.' })
 
 await review.api.retry('review-1')
-assert.equal(calls.findLast(call => call.endpoint === 'esLanguage/retry').payload.args.requestId, 'review-1')
+assert.equal(calls.findLast(call => call.endpoint === 'eshLanguage/retry').payload.args.requestId, 'review-1')
 
 await review.api.setMode('session-1', 'auto')
-assert.deepEqual(calls.findLast(call => call.endpoint === 'esLanguage/setMode').payload.args, { sessionId: 'session-1', mode: 'auto' })
+assert.deepEqual(calls.findLast(call => call.endpoint === 'eshLanguage/setMode').payload.args, { sessionId: 'session-1', mode: 'auto' })
 
 pendingWires = []
 await new Promise(resolve => setTimeout(resolve, 1000))
