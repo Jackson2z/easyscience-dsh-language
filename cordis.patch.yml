@@ -1,0 +1,9 @@
+# EasyScience 语言边界：中文提示在进入主模型前转为英文。
+# 语言服务只监听本机回环；review 模式要求发送前人工确认译文。
+- insert:
+    - id: es-language
+      name: '@easyscience/dsh-language'
+      config:
+        serviceUrl: http://127.0.0.1:18088
+        defaultMode: auto
+        reviewTimeoutMs: 600000

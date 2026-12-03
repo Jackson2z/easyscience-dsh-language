@@ -1,0 +1,164 @@
+diff --git a/packages/client/ui-chat/README.md b/packages/client/ui-chat/README.md
+index 1a1869e4bd..c73cc4774b 100644
+--- a/packages/client/ui-chat/README.md
++++ b/packages/client/ui-chat/README.md
+@@ -51,6 +51,8 @@ The session-scoped `conversation.chat.user.content` Factory renders only the use
+ 
+ The official user and steering renderer declares the session-scoped `conversation.chat.user.before` chain slot at its `user` registration and renders it directly above the bubble with `renderSlotChain`; the `steering` registration shares the renderer without owning the seat. Owner props carry the durable message `source` and row `kind`; each entry’s `select` matches its own sources, and the first non-null result reaches the elected component as `matched`. No match displays no content. Entries own their markup and copy; Chat does not interpret message sources.
+ 
++The assistant `assistant-step` renderer declares the session-scoped `conversation.chat.assistant.text` chain for each answer text block. The shipped `MarkdownText` renderer is the chain fallback; an elected entry receives the original text, streaming state, Markdown labels, file mentions, and the path-image resolver, and renders its own Markdown. A display extension must keep the original untranslated text reachable (for example through a toggle) and does not replace the Session log.
++
+ Standalone Markdown images show contained previews and open the shared image lightbox; local paths resolve against the viewed workspace after settlement. Image file links keep their sidebar activation and show a thumbnail after hover dwell or keyboard focus. Escape dismisses the thumbnail. Failed images retain a localized status and their description; no duplicate-image filtering is applied.
+ 
+ Settings → General → Open chat links in selects the destination for ordinary clicks on Chat HTTP(S) links: In-App Sidebar (default) opens a new right-Sidebar Browser tab, while Default Browser opens an external tab. The setting follows Keyboard shortcuts and is shown only while the Sidebar Browser is available. If the Sidebar Browser is not registered, both choices use the external browser; modified clicks retain native behavior. The `ui-chat.linkOpening` preference persists on the Host for authenticated browsers and stays process-local when settings cannot persist writes. Sent file references and skills confirmed by the message’s logged invocation also open in the right Sidebar. File paths use the viewed Session; skill names resolve through its current input-trigger source. Both use the prose file-link dotted underline on hover or focus. Sessions, directories, and command labels remain non-navigating references.
+diff --git a/packages/client/ui-chat/src/client/chat/AssistantMarkdown.tsx b/packages/client/ui-chat/src/client/chat/AssistantMarkdown.tsx
+index 3d946f8c91..128602c8f0 100644
+--- a/packages/client/ui-chat/src/client/chat/AssistantMarkdown.tsx
++++ b/packages/client/ui-chat/src/client/chat/AssistantMarkdown.tsx
+@@ -30,6 +30,8 @@ export function localPathMediaUrl(base: string, value: string): string | undefin
+ export interface AssistantMarkdownProps extends
+   Pick<PropsRenderSlots<'conversation.chat.reasoning.body' | 'conversation.chat.message.images'>, 'renderSlot'>,
+   Pick<ChatNodeOwnerProps, 'loadImage'> {
++  /** Optional answer-text display chain; absent keeps the shipped Markdown renderer. */
++  renderSlotChain?: PropsRenderSlots<'conversation.chat.assistant.text'>['renderSlotChain'] | undefined
+   /** Render only the requested business portion, preserving original block indexes. */
+   groupPart?: string | undefined
+   /** Stable Hook forwarded to each independently expandable reasoning block. */
+@@ -57,7 +59,7 @@ export interface AssistantMarkdownProps extends
+ /** Renders non-blank reasoning blocks as independent disclosures alongside the response. */
+ export const AssistantMarkdown = memo(function AssistantMarkdown({
+   blocks, streaming, textInteractionSource = false, interrupted, loadImage, groupPart, useDisclosure,
+-  reasoningHidden = false, usePresentation, revealProcess, mentions, renderSlot, useGroupAction, t,
++  reasoningHidden = false, usePresentation, revealProcess, mentions, renderSlot, renderSlotChain, useGroupAction, t,
+ }: AssistantMarkdownProps) {
+   // Stable per locale revision (t identity changes on switch): a fresh object
+   // per render would rebuild MarkdownText's component table every chunk.
+@@ -81,19 +83,33 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
+     if (groupPart === 'reasoning' && block.kind !== 'reasoning') continue
+     if (groupPart === 'response' && block.kind === 'reasoning') continue
+     switch (block.kind) {
+-      case 'text':
+-        rendered.push(
++      case 'text': {
++        const fallback = (
+           <MarkdownText
+-            key={i}
+             text={block.text}
+             streaming={streaming}
+             labels={labels}
+             fileMentions={mentions}
+             pathImages={pathImages}
+             textInteractionSource={textInteractionSource}
+-          />,
++          />
++        )
++        rendered.push(
++          <Fragment key={i}>
++            {renderSlotChain === undefined
++              ? fallback
++              : renderSlotChain('conversation.chat.assistant.text', {
++                text: block.text,
++                streaming,
++                textInteractionSource,
++                labels,
++                fileMentions: mentions,
++                pathImages,
++              }, { fallback })}
++          </Fragment>,
+         )
+         break
++      }
+       case 'reasoning':
+         if (block.text.trim() === '') break
+         rendered.push(
+diff --git a/packages/client/ui-chat/src/client/chat/AssistantNodeView.tsx b/packages/client/ui-chat/src/client/chat/AssistantNodeView.tsx
+index ad5963c093..fb615a5a8f 100644
+--- a/packages/client/ui-chat/src/client/chat/AssistantNodeView.tsx
++++ b/packages/client/ui-chat/src/client/chat/AssistantNodeView.tsx
+@@ -13,11 +13,12 @@ export interface AssistantNodeInjected extends PresentationInjected {
+ 
+ type AssistantNodeViewProps = ChatNodeViewProps<'assistant-step'> & InjectFace<AssistantNodeInjected>
+   & PropsRenderSlots<'conversation.chat.reasoning.body' | 'conversation.chat.message.images'>
++  & Partial<Pick<PropsRenderSlots<'conversation.chat.assistant.text'>, 'renderSlotChain'>>
+ 
+ /** Streaming, settled, and interrupted Assistant states share one keyed renderer instance. */
+ export const AssistantNodeView = memo(function AssistantNodeView({
+   node, groupPart, useDisclosure, useGroupAction, useTurnData, turnProcess, openFile, loadImage, fileMentions,
+-  usePresentation, renderSlot, t, sessionId, useContextMenu, resolveFilePath,
++  usePresentation, renderSlot, renderSlotChain, t, sessionId, useContextMenu, resolveFilePath,
+ }: AssistantNodeViewProps) {
+   const { getTriggerProps } = useContextMenu()
+   const getFileTriggerProps = useCallback((path: string) => getTriggerProps(() => ({
+@@ -59,6 +60,7 @@ export const AssistantNodeView = memo(function AssistantNodeView({
+       useGroupAction={useGroupAction}
+       usePresentation={usePresentation}
+       renderSlot={renderSlot}
++      renderSlotChain={renderSlotChain}
+       revealProcess={revealProcess}
+       mentions={mentions}
+       t={t}
+diff --git a/packages/client/ui-chat/src/client/chat/register-node-renderers.ts b/packages/client/ui-chat/src/client/chat/register-node-renderers.ts
+index d12619a624..be23bceff2 100644
+--- a/packages/client/ui-chat/src/client/chat/register-node-renderers.ts
++++ b/packages/client/ui-chat/src/client/chat/register-node-renderers.ts
+@@ -60,6 +60,7 @@ export function registerChatNodeRenderers(
+     children: {
+       'conversation.chat.reasoning.body': { kind: 'single', scope: 'session' },
+       'conversation.chat.message.images': { kind: 'single', scope: 'session' },
++      'conversation.chat.assistant.text': { kind: 'chain', scope: 'session' },
+     },
+     inject: (sessionId): AssistantNodeInjected => ({
+       hooks: { presentation },
+diff --git a/packages/client/ui-chat/src/client/contract/slots.ts b/packages/client/ui-chat/src/client/contract/slots.ts
+index 676bb3fb2d..1cfaab846d 100644
+--- a/packages/client/ui-chat/src/client/contract/slots.ts
++++ b/packages/client/ui-chat/src/client/contract/slots.ts
+@@ -17,7 +17,7 @@ import type {
+ } from '@deepseek-ai/dsh-client-ui-slots'
+ import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+ import type { ConnectionStateSource } from '@deepseek-ai/dsh-client-connection/client'
+-import type { FileDragActions, MarkdownDelegateFenceInfo, MarkdownFileMentions, MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives'
++import type { FileDragActions, MarkdownDelegateFenceInfo, MarkdownFileMentions, MarkdownLabels, MarkdownPathImages } from '@deepseek-ai/dsh-client-ui-primitives'
+ import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+ import type { ChatKey } from '../locale.ts'
+ import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+@@ -234,6 +234,22 @@ export interface UserBeforeOwnerProps {
+   readonly kind: 'user' | 'steering'
+ }
+ 
++/** One assistant answer text block offered to a display renderer. */
++export interface AssistantTextOwnerProps {
++  /** Original answer text; never replaced in the Session log. */
++  readonly text: string
++  /** Whether this block is still streaming into the transcript. */
++  readonly streaming: boolean
++  /** Only finalized durable Assistant messages supply selection sources. */
++  readonly textInteractionSource: boolean
++  /** Chat Markdown labels for the active locale. */
++  readonly labels: MarkdownLabels
++  /** Resolved file mentions for the closing Turn, when supplied. */
++  readonly fileMentions?: MarkdownFileMentions | undefined
++  /** Local path image resolver supplied by the chat view. */
++  readonly pathImages?: MarkdownPathImages | undefined
++}
++
+ /** Stable owner currency delivered to a keyed Chat renderer. */
+ export interface ChatNodeOwnerProps {
+   /** Renderer-owned Node portion selected by the grouping Definition. */
+@@ -464,6 +480,16 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
+       scope: 'session'
+       owner: UserBeforeOwnerProps
+     }
++    /**
++     * Answer text offered to display renderers before Markdown rendering.
++     * The fallback is the shipped Markdown renderer; an elected entry renders
++     * its own Markdown and must keep the original text reachable.
++     */
++    'conversation.chat.assistant.text': {
++      kind: 'chain'
++      scope: 'session'
++      owner: AssistantTextOwnerProps
++    }
+     /**
+      * Renderer for one consecutive group of durable message images. The owner
+      * supplies image references, an authorized loader, and alignment. A
